@@ -1,0 +1,37 @@
+{
+ "notice": "Synthetic replay board for the CareerPilot demo interface. These are invented listings, not live vacancies.",
+ "boards": {
+  "sample-board": {
+   "jobs": [
+    {
+     "id": 3001,
+     "title": "AI Engineering Intern",
+     "absolute_url": "https://boards.greenhouse.io/example/jobs/3001",
+     "location": {"name": "Singapore"},
+     "content": "<h2>Minimum Qualifications</h2><ul><li>Python programming fundamentals</li><li>Machine learning fundamentals</li></ul><h2>Responsibilities</h2><p>Prototype model evaluation tools with the applied AI team.</p>"
+    },
+    {
+     "id": 3002,
+     "title": "Machine Learning Engineering Intern",
+     "absolute_url": "https://boards.greenhouse.io/example/jobs/3002",
+     "location": {"name": "Singapore"},
+     "content": "<h2>Minimum Qualifications</h2><ul><li>Python</li><li>Machine learning fundamentals</li><li>Docker</li></ul><h2>Responsibilities</h2><p>Package and deploy model services with the platform team.</p>"
+    },
+    {
+     "id": 3004,
+     "title": "Data Science Intern",
+     "absolute_url": "https://boards.greenhouse.io/example/jobs/3004",
+     "location": {"name": "Singapore"},
+     "content": "<h2>Minimum Qualifications</h2><ul><li>Python or R</li><li>SQL</li></ul><p>Assist with data analysis and reporting.</p>"
+    },
+    {
+     "id": 3005,
+     "title": "Senior Backend Engineer",
+     "absolute_url": "https://boards.greenhouse.io/example/jobs/3005",
+     "location": {"name": "Singapore"},
+     "content": "<h2>Minimum Qualifications</h2><ul><li>Java</li><li>At least 5 years of professional experience</li></ul>"
+    }
+   ]
+  }
+ }
+}

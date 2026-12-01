@@ -6,7 +6,7 @@ candidate's evidence meets, drafts a resume and cover letter in which every fact
 and has an independent verifier review the draft. A person approves the exact version that leaves the system.
 **CareerPilot never submits an application.** All candidates, employers and jobs in this repository are fictional.
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VictorYuan233/CareerPilot/blob/main/Group22_CareerPilot.ipynb)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VictorYuan233/CareerPilot/blob/ui-gradio/Group22_CareerPilot.ipynb)
 
 ![Architecture](docs/figures/overall_architecture.png)
 
@@ -16,6 +16,8 @@ and has an independent verifier review the draft. A person approves the exact ve
 | --- | --- |
 | Demo notebook (the video follows it section by section) | [`Group22_CareerPilot.ipynb`](Group22_CareerPilot.ipynb) |
 | Which notebook section, code file and test belong to each video part | [`docs/video_map.md`](docs/video_map.md) |
+| Interactive demo interface (Gradio) | first cell after Setup in the notebook, or `python run_ui.py` (`--live` for Gemini) |
+| Video plan: who presents what, timing, what to click | [`docs/video_plan.md`](docs/video_plan.md) |
 | Command-line demo | `python run_careerpilot.py` |
 | Design sources and provenance | [`docs/provenance.md`](docs/provenance.md) |
 
@@ -50,8 +52,9 @@ Only three steps call Gemini: intent classification, drafting and semantic revie
 ```bash
 python -m venv .venv
 source .venv/bin/activate              # Windows: .venv\Scripts\activate
-pip install -r requirements-full.txt
+pip install -r requirements-full.txt -r requirements-ui.txt
 python run_careerpilot.py              # offline demo, stops at awaiting_approval
+python run_ui.py                       # demo interface at http://127.0.0.1:7860
 python -m pytest -q                    # test suites
 jupyter notebook Group22_CareerPilot.ipynb
 ```
