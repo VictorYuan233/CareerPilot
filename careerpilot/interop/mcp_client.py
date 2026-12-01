@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import sys
+import tempfile
 from time import perf_counter
 
 from pydantic import TypeAdapter
@@ -22,6 +23,7 @@ class McpEvidenceSearch:
         started = perf_counter()
         # Colab owns an event loop; the specialist interface is synchronous.
         status = "failed"
+        error = None
         rows = []
         try:
             with ThreadPoolExecutor(max_workers=1) as pool:
@@ -29,14 +31,19 @@ class McpEvidenceSearch:
                     self._query(key), timeout=self.timeout))).result()
             status = "success"
             return rows
+        except BaseException as exc:
+            # Record the innermost cause (anyio wraps failures in exception groups).
+            while isinstance(exc, BaseExceptionGroup) and exc.exceptions:
+                exc = exc.exceptions[0]
+            error = type(exc).__name__
+            raise
         finally:
             self.calls.append({"tool": "find_candidate_evidence", "fact_key": key,
-                               "status": status, "records": len(rows),
+                               "status": status, "records": len(rows), "error": error,
                                "duration_ms": round((perf_counter()-started)*1000, 2)})
 
     async def _query(self, fact_key):
-        from mcp import ClientSession, StdioServerParameters
-        from mcp.client.stdio import stdio_client
+        from mcp import StdioServerParameters
 
         root = Path(__file__).resolve().parents[2]
         parameters = StdioServerParameters(
@@ -44,7 +51,16 @@ class McpEvidenceSearch:
             env={"PYTHONPATH": str(root),
                  "CAREERPILOT_MCP_EVIDENCE_PATHS": json.dumps(self.paths)},
         )
-        async with stdio_client(parameters) as (read, write):
+        # The server's stderr must go to a real file: in Colab, sys.stderr is a
+        # notebook stream without a file descriptor, and the subprocess cannot start.
+        with tempfile.TemporaryFile(mode="w+") as errlog:
+            return await self._call(parameters, fact_key, errlog)
+
+    async def _call(self, parameters, fact_key, errlog):
+        from mcp import ClientSession
+        from mcp.client.stdio import stdio_client
+
+        async with stdio_client(parameters, errlog=errlog) as (read, write):
             async with ClientSession(read, write) as session:
                 await session.initialize()
                 result = await session.call_tool("find_candidate_evidence", {"fact_key": fact_key})
