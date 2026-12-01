@@ -1,0 +1,27 @@
+{
+  "notice": "Synthetic replay fixture for Member 2 tests and demonstrations. These are invented listings, not live vacancies.",
+  "boards": {
+    "sample-board": {
+      "jobs": [
+        {
+          "id": 1001,
+          "title": "Software Engineering Intern",
+          "absolute_url": "https://boards.greenhouse.io/example/jobs/1001",
+          "location": {
+            "name": "Singapore"
+          },
+          "content": "<h2>Minimum Qualifications</h2><ul><li>Python programming fundamentals</li><li>SQL</li></ul><h2>Responsibilities</h2><p>Support software development projects and collaborate with engineering teams.</p>"
+        },
+        {
+          "id": 1002,
+          "title": "Data Science Intern",
+          "absolute_url": "https://boards.greenhouse.io/example/jobs/1002",
+          "location": {
+            "name": "Singapore"
+          },
+          "content": "<p>Assist with data analysis and machine learning experiments.</p><p>Experience with Python is useful.</p>"
+        }
+      ]
+    }
+  }
+}

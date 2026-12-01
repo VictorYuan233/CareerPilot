@@ -1,0 +1,4 @@
+# Full offline project, integrated notebook and Member 4 figures.
+-r requirements.txt
+-r requirements-member4.txt
+# Optional live model and MCP dependencies are installed separately.

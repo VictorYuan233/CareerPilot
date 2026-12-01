@@ -1,90 +1,83 @@
-# CareerPilot
+# CareerPilot · CA6123 Group 22
 
-**CA6123 · Member 1 · Workflow and integration**
+CareerPilot is a four-agent system that prepares job applications from a candidate's own evidence.
+It searches job listings, turns job descriptions into typed requirements, checks which requirements the
+candidate's evidence meets, drafts a resume and cover letter in which every factual sentence cites its evidence,
+and has an independent verifier review the draft. A person approves the exact version that leaves the system.
+**CareerPilot never submits an application.** All candidates, employers and jobs in this repository are fictional.
 
-CareerPilot helps a candidate decide which job to pursue and prepares an evidence-linked draft for their review. A request to find roles ends with ranked assessments. Supplying a job for an application takes a shorter route through matching, clarification, drafting and approval.
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VictorYuan233/CareerPilot/blob/integration/Group22_CareerPilot.ipynb)
 
-[Open the walkthrough](demo.ipynb) · [View the architecture](docs/architecture.png) · [Specialist handoff](docs/integration.md) · [Source and contribution record](docs/provenance.md)
+![Architecture](docs/figures/overall_architecture.png)
 
-![Workflow from intent through matching, candidate clarification, drafting, verification and approval](docs/architecture.png)
+## Start here
 
-## Run the walkthrough
-
-From this directory on Windows, start JupyterLab with Python 3.12. The initial setup installs the notebook and replay dependencies.
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements-demo.txt
-.\.venv\Scripts\python -m jupyterlab demo.ipynb
-```
-
-Select **Run All Cells** for the recorded example. For a live classroom rehearsal, change `INTERACTIVE` to `True` in the setup cell, restart the kernel and answer the fictional candidate's checkpoints. All three job records and all candidate evidence are local fixtures.
-
-For Colab, open the notebook from GitHub, then run these setup lines in a new first cell on a fresh runtime.
-
-```python
-!git clone --depth 1 https://github.com/raederhans/CareerPilot.git /content/CareerPilot
-%cd /content/CareerPilot
-%pip install -q -r requirements.txt
-```
-
-## Use another job catalogue and profile
-
-Supply your own normalized job and evidence files. The catalogue determines which roles, locations, requirements and application questions are available. The matcher joins a requirement to evidence by its `fact_key`. Missing or contradictory evidence produces a clarification question.
-
-```python
-from careerpilot.catalog import load_evidence, load_jobs
-from careerpilot.orchestrator import Orchestrator
-from careerpilot.replay import ReplayDiscovery, ReplayPreparation, ReplayVerification
-
-flow = Orchestrator(ReplayDiscovery(load_jobs("local-data/jobs.json")),
-                    ReplayPreparation(), ReplayVerification())
-profile = load_evidence("local-data/profile.json")
-results = flow.start("Find two editorial assistant roles in Melbourne", profile)
-for match in results.matches:
-    print(match.job_id, match.eligibility, match.gaps)
-```
-
-Use the bundled [jobs](data/sample_jobs/jobs.json) and [profile](data/sample_profiles/synthetic_candidate.json) for the JSON shape. Keep personal files in the ignored `local-data/` directory. Each job can define its own factual conditions and ATS questions. [Integration contract](docs/integration.md)
-
-## What to observe
-
-1. Search the Singapore catalogue with an experience ceiling. Two records have an unresolved eligibility question, and one exceeds that ceiling. Try narrowing the target role to see the candidate pool change.
-2. Prepare an application for the supplied AI Engineering Intern job. The trace skips discovery and the workflow stops before drafting to ask about work authorisation. Restarting from a saved checkpoint preserves this decision.
-3. Answer yes, inspect the draft and its evidence IDs, then approve the reviewed version. A no answer blocks preparation. Edits require a new review and a new approval.
-
-## Implementation and integration
-
-| Component | Location |
+| What | Where |
 | --- | --- |
-| Four intents, shared data models and specialist protocols | [Schemas](careerpilot/schemas.py) |
-| Intent classifier, ADK adapter and classification examples | [Classifier](careerpilot/intent.py) · [Prompt](careerpilot/prompts/intent.md) |
-| Routing, repair limits and human checkpoints | [Orchestrator](careerpilot/orchestrator.py) |
-| Session state, approval records, budget and redacted trace | [Session](careerpilot/session.py) · [Configuration](careerpilot/config.py) |
-| Local substitutes for Members 2–4 and synthetic inputs | [Matching](careerpilot/matching.py) · [Drafting and review](careerpilot/replay.py) · [Fixtures](data/) |
+| Demo notebook (the video follows it section by section) | [`Group22_CareerPilot.ipynb`](Group22_CareerPilot.ipynb) |
+| Which notebook section, code file and test belong to each video part | [`docs/video_map.md`](docs/video_map.md) |
+| Command-line demo | `python run_careerpilot.py` |
+| Design sources and provenance | [`docs/provenance.md`](docs/provenance.md) |
 
-Construct `Orchestrator(discovery, preparation, verification)` with each member's implementation when available. The baseline uses replay adapters for all three specialists. Live search, evidence retrieval, full claim verification and the feedback store belong to their respective team modules.
+## The four agents
 
-## Run the tests
+| Member | Agent | Main code | Notes |
+| --- | --- | --- | --- |
+| Member 1 | Orchestrator: intent classification, routing, budgets, human checkpoints, repair limit | [`orchestrator.py`](careerpilot/orchestrator.py), [`intent.py`](careerpilot/intent.py), [`schemas.py`](careerpilot/schemas.py), [`session.py`](careerpilot/session.py) | [Integration guide](docs/integration.md) |
+| Member 2 | Discovery: Greenhouse job search, JD normalisation, three-state matching, agentic RAG retrieval | [`agents/discovery.py`](careerpilot/agents/discovery.py), [`agents/retrieval.py`](careerpilot/agents/retrieval.py), [`tools/job_search.py`](careerpilot/tools/job_search.py), [`tools/jd_normalizer.py`](careerpilot/tools/jd_normalizer.py), [`matching.py`](careerpilot/matching.py) | [Member 2 handoff](docs/member2-handoff.md) |
+| Member 3 | Preparation: Gemini drafting with evidence citations, deterministic evidence guard, resume parser, export | [`agents/preparation.py`](careerpilot/agents/preparation.py), [`prompts/preparation.md`](careerpilot/prompts/preparation.md), [`prompts/revision.md`](careerpilot/prompts/revision.md), [`tools/resume_parser.py`](careerpilot/tools/resume_parser.py), [`export.py`](careerpilot/export.py) | [Module notes](docs/preparation.md), [Member 3 handoff](docs/member3-handoff.md) |
+| Member 4 | Verification and responsible AI: semantic judge, guardrails, feedback memory, observability, evaluation, MCP, contextual bandit | [`agents/verification.py`](careerpilot/agents/verification.py), [`agents/judges.py`](careerpilot/agents/judges.py), [`guardrails/`](careerpilot/guardrails/), [`memory/`](careerpilot/memory/), [`observability/`](careerpilot/observability/), [`learning/`](careerpilot/learning/), [`interop/`](careerpilot/interop/), [`evaluation/`](evaluation/) | [Interface alignment](docs/team-interface-alignment.md) |
 
-```powershell
-.\.venv\Scripts\python -m pytest -q
+The agents share one typed contract, assembled by [`runtime.py`](careerpilot/runtime.py):
+
+| Owner | Interface |
+| --- | --- |
+| Member 1 | `start`, `select_job`, `clarify`, `approve`, `revise`, `reject` |
+| Member 2 | `discover(goal, evidence, *, runtime)`, `match(goal, jobs, evidence, *, runtime)` |
+| Member 3 | `prepare(goal, job, evidence, previous, review, *, runtime) -> ApplicationPackage` |
+| Member 4 | `review(package, job, evidence, *, runtime) -> ReviewResult` |
+
+Only three steps call Gemini: intent classification, drafting and semantic review. Search, parsing, matching and retrieval are deterministic.
+
+## Run in Colab
+
+1. Open the notebook with the badge above and choose **Runtime → Run all**. The first cell clones this repository and installs the requirements.
+2. The default run is offline: synthetic fixtures, no API key, no cost.
+3. For live Gemini calls, add `GOOGLE_API_KEY` under **Secrets** (key icon in the left bar), allow notebook access, and set `RUN_LIVE = True` in section 0.
+
+## Run locally
+
+```bash
+python -m venv .venv
+source .venv/bin/activate              # Windows: .venv\Scripts\activate
+pip install -r requirements-full.txt
+python run_careerpilot.py              # offline demo, stops at awaiting_approval
+python -m pytest -q                    # test suites
+jupyter notebook Group22_CareerPilot.ipynb
 ```
 
-A tests-only environment needs `requirements.txt`. The optional ADK tests use a local fake model and skip automatically when the SDK is absent.
+For live mode put `GOOGLE_API_KEY=...` in a `.env` file (git-ignored) or export it, then:
 
-## Course model connection
-
-The notebook defaults to replay. The optional classifier uses Google ADK; `requirements-live.txt` pins the SDK version used for the local adapter checks. Confirm the course's approved model, compatible SDK version and token allocation before a live run.
-
-```powershell
-.\.venv\Scripts\python -m pip install -r requirements-live.txt
+```bash
+python run_careerpilot.py --live --model gemini-3.1-flash-lite --max-model-calls 7
 ```
 
-Provide `CAREERPILOT_MODE=live`, `CAREERPILOT_MODEL` and a positive `CAREERPILOT_MAX_MODEL_CALLS` in the environment. Set up the course-approved Google SDK authentication separately. Pass `config=RuntimeConfig.from_env()` when constructing the orchestrator. The optional adapter changes intent classification. The supplied specialists continue to replay until replaced.
+## Safety choices
 
-The default session allows 12 agent operations and at most two repairs. Each session has its own model-call allowance. Each live intent classification makes at most one request, with HTTP retries disabled. Track the course-wide token allocation across team runs.
+- Every factual sentence must cite confirmed evidence; the Member 3 guard removes sentences that do not, and the Member 4 verifier sends unsupported claims back for repair (at most two repairs).
+- Job descriptions are treated as untrusted data and screened for injected instructions; personal data is redacted from traces.
+- Approval is bound to one package version. Any revision invalidates it. Rejection ends the session.
+- Feedback is reused only with the candidate's explicit consent. Bandit learning runs in simulation only.
+- Live mode has a per-session model-call budget; the configured model is never silently replaced.
 
-## Course dates
+## Team and acknowledgements
 
-The team targets integration on 29 November and packaging on 3 December. Video and source are due **4 December 2026 at noon Singapore time**. The presentation is one continuous video of at most 12 minutes. All four members appear and narrate their own sections. Append the group number to the submitted source filename. Individual peer evaluation is due **8 December at noon**.
+| Member | Name | Role |
+| --- | --- | --- |
+| Member 1 | _to fill_ | Orchestrator |
+| Member 2 | _to fill_ | Discovery and retrieval |
+| Member 3 | Yuan Yijun | Application preparation |
+| Member 4 | _to fill_ | Verification and responsible AI |
+
+Design ideas come from the AutoJobApply project (see [`docs/provenance.md`](docs/provenance.md)); no upstream source code was imported.
+AI coding assistants were used during development; this is declared at the end of the demo video. _(Edit this line to match the team's declaration.)_

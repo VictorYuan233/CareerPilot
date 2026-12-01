@@ -130,9 +130,16 @@ _STOP = {
 }
 
 
+_LEADING_MARKER = re.compile(r"^\s*(?:[-*\u2022]+|\d+[.)])\s+")
+
+
 def normalise(text: str) -> str:
-    """Collapse whitespace and drop any evidence tags the model copied into text."""
-    return " ".join(_TAGS.sub("", text).split())
+    """Collapse whitespace; drop evidence tags and a leading bullet marker the model copied into text.
+
+    A copied "- " would render as an untagged bullet line, which the verifier rejects
+    as ``unmapped_claim``.
+    """
+    return " ".join(_TAGS.sub("", _LEADING_MARKER.sub("", text)).split())
 
 
 def public_evidence(evidence: Sequence[CandidateEvidence]) -> list[CandidateEvidence]:
