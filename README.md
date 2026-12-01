@@ -80,4 +80,6 @@ python run_careerpilot.py --live --model gemini-3.1-flash-lite --max-model-calls
 | Member 4 | Yang Wenbo | Verification and responsible AI |
 
 Design ideas come from the AutoJobApply project (see [`docs/provenance.md`](docs/provenance.md)); no upstream source code was imported.
-AI coding assistants were used during development; this is declared at the end of the demo video. _(Edit this line to match the team's declaration.)_
+AI tools assisted parts of the work; each use is listed in the AI tool acknowledgement at the end of
+[`Group22_CareerPilot.ipynb`](Group22_CareerPilot.ipynb) and on the final slide of the demo video. Gemini 3.1 Flash-Lite is part
+of the application itself, not an assistance tool. Every member reviewed, tested and can explain the submitted code.
