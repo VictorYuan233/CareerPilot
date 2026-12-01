@@ -123,7 +123,7 @@ def build_app(config: RuntimeConfig | None = None, root: Path | str = ".", outpu
                 gr.Markdown("### Objective and agentic workflow · *Member 1*")
                 figure = root / "docs/figures/overall_architecture.png"
                 if figure.exists():
-                    gr.Image(value=str(figure), show_label=False, interactive=False, height=430)
+                    gr.HTML(R.image_html(figure, max_height=460))
                 gr.HTML(R.card("Run configuration", R.table([{
                     "mode": config.mode, "model": config.model or "offline replay",
                     "calls per session": config.max_model_calls,
@@ -212,7 +212,7 @@ def build_app(config: RuntimeConfig | None = None, root: Path | str = ".", outpu
                 with gr.Accordion("Safety-constrained contextual bandit (simulation)", open=False):
                     rl_figure = root / "docs/figures/shielded_rl_architecture.png"
                     if rl_figure.exists():
-                        gr.Image(value=str(rl_figure), show_label=False, interactive=False, height=360)
+                        gr.HTML(R.image_html(rl_figure, max_height=380))
                     rl_btn = gr.Button("Run the simulation")
                     rl_out = gr.HTML()
 

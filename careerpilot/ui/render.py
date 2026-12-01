@@ -37,6 +37,10 @@ CSS = """
 .cp-banner{border-left:6px solid #175CD3;background:#F2F6FF;color:#101828;padding:10px 14px;border-radius:6px}
 .cp-meter{height:10px;background:#EAECF0;border-radius:999px;overflow:hidden}
 .cp-meter>div{height:10px;background:#175CD3}
+.cp-card b,.cp-card strong,.cp-card li,.cp-card td,.cp-card th,.cp-card h4,.cp-card p,
+.cp-banner b,.cp-banner strong{color:#101828 !important}
+.cp-figure{background:#FFFFFF;border-radius:10px;padding:6px;text-align:center}
+.cp-figure img{max-width:100%;height:auto}
 """
 
 STATUS_STYLE = {
@@ -52,6 +56,15 @@ STATUS_STYLE = {
 DECISION_STYLE = {"pass": "cp-ok", "revise": "cp-warn", "human_required": "cp-warn", "blocked": "cp-bad"}
 ELIGIBILITY_STYLE = {"eligible": "cp-ok", "unknown": "cp-warn", "ineligible": "cp-bad"}
 HUMAN_STEPS = {"select_job", "clarify", "approve"}
+
+
+def image_html(path, *, max_height: int = 460) -> str:
+    """Embed a PNG in the page, so it shows without a file server (Colab proxies only the app)."""
+    import base64
+    from pathlib import Path
+    data = base64.b64encode(Path(path).read_bytes()).decode("ascii")
+    return (f"<div class='cp-figure'><img alt='figure' style='max-height:{max_height}px' "
+            f"src='data:image/png;base64,{data}'></div>")
 
 
 def esc(value: Any) -> str:
