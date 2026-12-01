@@ -39,7 +39,10 @@ def load_api_key(root: Path) -> str | None:
     if in_colab():
         from google.colab import userdata  # type: ignore
 
-        value = userdata.get("GOOGLE_API_KEY")
+        try:
+            value = userdata.get("GOOGLE_API_KEY")
+        except Exception:  # secret missing, notebook access not granted, or prompt dismissed
+            value = None
         if value:
             os.environ["GOOGLE_API_KEY"] = value
             return "Colab Secrets"
