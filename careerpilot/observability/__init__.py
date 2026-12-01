@@ -1,0 +1,1 @@
+"""Content-minimized trace helpers."""

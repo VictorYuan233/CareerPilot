@@ -6,3 +6,5 @@ __pycache__/
 .env.*
 sessions/
 local-data/
+CareerPilot_runtime/
+CareerPilot_Source.zip

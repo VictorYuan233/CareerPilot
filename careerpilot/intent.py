@@ -9,6 +9,8 @@ from pathlib import Path
 import re
 from typing import Any
 
+from pydantic import ConfigDict
+
 from .config import RuntimeConfig
 from .schemas import UserGoal
 
@@ -223,6 +225,17 @@ class ReplayClassifier:
         )
 
 
+class _GoalOutput(UserGoal):
+    """Schema sent to Gemini as response_schema.
+
+    UserGoal forbids unknown fields, which makes Pydantic emit
+    ``additionalProperties: false``; Gemini rejects that keyword with 400
+    INVALID_ARGUMENT. The model output is still validated strictly as UserGoal.
+    """
+
+    model_config = ConfigDict(extra="ignore")
+
+
 class AdkClassifier:
     """One bounded ADK call per classification, with schema validation.
 
@@ -282,14 +295,15 @@ class AdkClassifier:
             timeout=int(self.config.timeout_seconds * 1000),
             retry_options=types.HttpRetryOptions(attempts=1),
         )
+        gemini = None if self._model is not None else Gemini(
+            model=self.config.model,
+            retry_options=types.HttpRetryOptions(attempts=1),
+        )
         agent = LlmAgent(
             name="intent_classifier",
-            model=self._model if self._model is not None else Gemini(
-                model=self.config.model,
-                retry_options=types.HttpRetryOptions(attempts=1),
-            ),
+            model=self._model if self._model is not None else gemini,
             instruction=instruction,
-            output_schema=UserGoal,
+            output_schema=_GoalOutput,
             disallow_transfer_to_parent=True,
             disallow_transfer_to_peers=True,
             generate_content_config=types.GenerateContentConfig(
@@ -305,6 +319,28 @@ class AdkClassifier:
             parts=[types.Part.from_text(text=json.dumps({"request": text, "known_job": known_job}))],
         )
         final_text = ""
+        try:
+            final_text = await self._collect(app, session_service, session, message)
+        finally:
+            if gemini is not None:
+                # Close the HTTP client inside this event loop; otherwise asyncio.run()
+                # closes the loop first and prints "Event loop is closed".
+                try:
+                    await gemini.api_client.aio.aclose()
+                except Exception:
+                    pass
+        if not final_text:
+            raise ClassificationError("Intent classifier returned no structured result.")
+        try:
+            return UserGoal.model_validate_json(final_text)
+        except ValueError as error:
+            raise ClassificationError("Intent classifier returned an invalid workflow goal.") from error
+
+    async def _collect(self, app, session_service, session, message) -> str:
+        from google.adk.agents.run_config import RunConfig
+        from google.adk.runners import Runner
+
+        final_text = ""
         async with Runner(app=app, session_service=session_service) as runner:
             async for event in runner.run_async(
                 user_id="candidate", session_id=session.id, new_message=message,
@@ -317,9 +353,4 @@ class AdkClassifier:
                             self.last_usage[field] = value
                 if event.is_final_response() and event.content and event.content.parts:
                     final_text = "".join(part.text for part in event.content.parts if part.text and not part.thought)
-        if not final_text:
-            raise ClassificationError("Intent classifier returned no structured result.")
-        try:
-            return UserGoal.model_validate_json(final_text)
-        except ValueError as error:
-            raise ClassificationError("Intent classifier returned an invalid workflow goal.") from error
+        return final_text
