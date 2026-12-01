@@ -6,7 +6,7 @@ candidate's evidence meets, drafts a resume and cover letter in which every fact
 and has an independent verifier review the draft. A person approves the exact version that leaves the system.
 **CareerPilot never submits an application.** All candidates, employers and jobs in this repository are fictional.
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VictorYuan233/CareerPilot/blob/integration/Group22_CareerPilot.ipynb)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VictorYuan233/CareerPilot/blob/main/Group22_CareerPilot.ipynb)
 
 ![Architecture](docs/figures/overall_architecture.png)
 

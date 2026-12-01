@@ -66,6 +66,8 @@ def _cell(value: Any, limit: int) -> str:
         value = ", ".join(f"{k}={v}" for k, v in value.items()) if value else "—"
     elif value is None:
         value = "—"
+    elif isinstance(value, float):
+        value = round(value, 3)
     text = str(value)
     if len(text) > limit:
         text = text[: limit - 1] + "…"
@@ -96,8 +98,8 @@ def section_banner(number: int | str, title: str, speaker: str, stage: str = "")
     """Large heading shown at the top of each video section."""
     tag = f" · {html.escape(stage)}" if stage else ""
     _display_html(
-        "<div style='border-left:6px solid #175CD3;padding:8px 14px;margin:6px 0;background:#F2F6FF'>"
-        f"<div style='font-size:20px;font-weight:700'>{html.escape(str(number))} · {html.escape(title)}{tag}</div>"
+        "<div style='border-left:6px solid #175CD3;padding:8px 14px;margin:6px 0;background:#F2F6FF;color:#101828'>"
+        f"<div style='font-size:20px;font-weight:700;color:#101828'>{html.escape(str(number))} · {html.escape(title)}{tag}</div>"
         f"<div style='font-size:13px;color:#475467'>Presenter: {html.escape(speaker)}</div></div>"
     )
 
@@ -108,7 +110,7 @@ def show_text(label: str, text: str, *, max_lines: int | None = None) -> None:
         lines = lines[:max_lines] + [f"… ({len(text.splitlines()) - max_lines} more lines)"]
     _display_html(
         f"<div style='font-weight:600;margin-top:6px'>{html.escape(label)}</div>"
-        f"<pre style='white-space:pre-wrap;font-size:12.5px;background:#F9FAFB;padding:8px;border:1px solid #EAECF0'>"
+        f"<pre style='white-space:pre-wrap;font-size:12.5px;background:#F9FAFB;color:#101828;padding:8px;border:1px solid #EAECF0'>"
         f"{html.escape(chr(10).join(lines))}</pre>"
     )
 
