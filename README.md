@@ -74,10 +74,10 @@ python run_careerpilot.py --live --model gemini-3.1-flash-lite --max-model-calls
 
 | Member | Name | Role |
 | --- | --- | --- |
-| Member 1 | _to fill_ | Orchestrator |
-| Member 2 | _to fill_ | Discovery and retrieval |
+| Member 1 | Yu Qiushi | Orchestrator |
+| Member 2 | Yang Zihao | Discovery and retrieval |
 | Member 3 | Yuan Yijun | Application preparation |
-| Member 4 | _to fill_ | Verification and responsible AI |
+| Member 4 | Yang Wenbo | Verification and responsible AI |
 
 Design ideas come from the AutoJobApply project (see [`docs/provenance.md`](docs/provenance.md)); no upstream source code was imported.
 AI coding assistants were used during development; this is declared at the end of the demo video. _(Edit this line to match the team's declaration.)_
